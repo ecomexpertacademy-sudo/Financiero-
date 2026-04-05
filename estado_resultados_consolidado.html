@@ -1,0 +1,571 @@
+
+<style>
+:root{--c1:#1565C0;--c2:#0D47A1;--c3:#0A2472;--c4:#E3F2FD;--ok:#1B5E20;--okl:#E8F5E9;--warn:#E65100;--warnl:#FFF3E0;--del:#B71C1C;--dell:#FFEBEE;--brd:var(--color-border-tertiary)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary)}
+.app{max-width:1020px;margin:0 auto;padding:12px}
+.topbar{background:var(--c3);color:#fff;border-radius:var(--border-radius-lg);padding:11px 18px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.topbar h1{font-size:15px;font-weight:500}
+.cbtn{padding:4px 14px;border-radius:16px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer;font-size:12px;font-weight:500}
+.cbtn.active{background:#fff;color:var(--c3)}
+.trm-inp{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border-radius:6px;padding:4px 10px}
+.trm-inp label{font-size:11px;color:rgba(255,255,255,.7)}
+.trm-inp input{width:72px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:4px;padding:3px 6px;font-size:12px;text-align:right}
+.tabs{display:flex;gap:2px;margin-bottom:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px;flex-wrap:wrap}
+.tab{flex:1;min-width:90px;padding:7px 4px;text-align:center;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;color:var(--color-text-secondary);transition:all .15s;user-select:none}
+.tab.active{background:var(--color-background-primary);color:var(--c1);border:0.5px solid var(--brd)}
+.panel{display:none!important}.panel.active{display:block!important}
+.card{background:var(--color-background-primary);border:0.5px solid var(--brd);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px}
+.card-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;padding-bottom:6px;border-bottom:0.5px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field{margin-bottom:8px}
+.field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:3px}
+.field input,.field select{width:100%;padding:6px 10px;border:0.5px solid var(--brd);border-radius:6px;font-size:13px;background:var(--c4);color:var(--color-text-primary)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--c1)}
+.field input:disabled{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.field .hint{font-size:11px;color:var(--color-text-secondary);margin-top:2px;font-style:italic}
+
+/* productos */
+.prod-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.prod-card{background:var(--color-background-secondary);border:0.5px solid var(--brd);border-radius:var(--border-radius-md);padding:12px 14px}
+.prod-card.active-prod{border-color:var(--c1);background:var(--c4)}
+.prod-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.prod-num{width:26px;height:26px;border-radius:50%;background:var(--c1);color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prod-name-inp{flex:1;min-width:120px;padding:5px 8px;border:0.5px solid var(--brd);border-radius:6px;font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.prod-toggle{padding:3px 12px;border-radius:12px;border:0.5px solid var(--brd);font-size:11px;cursor:pointer;font-weight:500;transition:all .15s}
+.prod-toggle.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.prod-toggle.off{background:var(--color-background-primary);color:var(--color-text-secondary)}
+.prod-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.prod-field label{font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:2px}
+.prod-field input{width:100%;padding:5px 8px;border:0.5px solid var(--brd);border-radius:5px;font-size:12px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.prod-field input:focus{outline:none;border-color:var(--c1)}
+.add-btn{width:100%;padding:8px;border:1px dashed var(--brd);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-secondary);cursor:pointer;font-size:13px;transition:all .15s}
+.add-btn:hover{border-color:var(--c1);color:var(--c1)}
+.del-btn{padding:3px 8px;border-radius:6px;border:0.5px solid var(--brd);background:transparent;color:var(--color-text-secondary);cursor:pointer;font-size:11px}
+.del-btn:hover{border-color:var(--del);color:var(--del)}
+
+/* PyG table */
+.pyg{width:100%;border-collapse:collapse;font-size:13px}
+.pyg th{padding:8px 12px;text-align:center;font-weight:500;font-size:11px;background:var(--c1);color:#fff}
+.pyg th:first-child{text-align:left}
+.pyg td{padding:6px 12px;border-bottom:0.5px solid var(--brd);text-align:right;vertical-align:middle}
+.pyg td:first-child{text-align:left}
+.pyg tr:last-child td{border-bottom:none}
+.pyg tr.sec-hdr td{background:var(--color-background-secondary);font-weight:500;font-size:12px;color:var(--color-text-secondary);padding:5px 12px}
+.pyg tr.subtotal td{background:var(--c4);font-weight:500;color:var(--c2)}
+.pyg tr.total-row td{background:var(--c2);color:#fff;font-weight:500;font-size:13px}
+.pyg tr.utilidad-row td{background:var(--c3);color:#fff;font-weight:500;font-size:14px}
+.pyg tr.indent td:first-child{padding-left:24px;color:var(--color-text-secondary)}
+.pct-tag{font-size:11px;padding:1px 6px;border-radius:8px;margin-left:4px;font-weight:500}
+
+/* kpis */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.kpi-l{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.kpi-v{font-size:16px;font-weight:500;color:var(--c2)}
+.kpi-v.red{color:var(--del)}.kpi-v.green{color:var(--ok)}.kpi-v.orange{color:var(--warn)}
+
+/* waterfall */
+.wf-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.wf-label{width:200px;font-size:12px;flex-shrink:0;color:var(--color-text-secondary)}
+.wf-track{flex:1;height:22px;background:var(--color-background-secondary);border-radius:3px;position:relative;overflow:hidden}
+.wf-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 6px;font-size:11px;font-weight:500;color:#fff;white-space:nowrap;transition:width .35s}
+.wf-val{min-width:90px;text-align:right;font-size:12px;font-weight:500}
+
+/* mix table */
+.mix-table{width:100%;border-collapse:collapse;font-size:12px}
+.mix-table th{background:var(--c1);color:#fff;padding:6px 10px;text-align:center;font-weight:500}
+.mix-table th:first-child{text-align:left}
+.mix-table td{padding:5px 10px;border-bottom:0.5px solid var(--brd);text-align:center}
+.mix-table td:first-child{text-align:left;font-weight:500}
+.mix-table tr:last-child td{border-bottom:none;font-weight:500;background:var(--c4)}
+
+/* result row */
+.rr{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--brd);font-size:13px}
+.rr:last-child{border-bottom:none}
+.rrl{color:var(--color-text-secondary)}
+.rrv{font-weight:500}
+</style>
+
+<div class="app">
+<div class="topbar">
+  <h1>Módulo 4 — Estado de Resultados Consolidado</h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button class="cbtn active" onclick="setCountry('COL')">Colombia</button>
+    <button class="cbtn" onclick="setCountry('ECU')">Ecuador</button>
+    <div class="trm-inp"><label>TRM</label><input type="number" id="trm" value="4317" min="1" oninput="recalc()"></div>
+  </div>
+</div>
+
+<div class="tabs" id="tab-nav">
+  <div class="tab active" onclick="showTab(0)">Productos & datos</div>
+  <div class="tab" onclick="showTab(1)">P&G consolidado</div>
+  <div class="tab" onclick="showTab(2)">Mezcla de productos</div>
+  <div class="tab" onclick="showTab(3)">Waterfall de costos</div>
+  <div class="tab" onclick="showTab(4)">Proyección mensual</div>
+</div>
+
+<!-- PANEL 0: PRODUCTOS -->
+<div class="panel active" id="panel-0">
+  <div class="card">
+    <div class="card-title">
+      <span>Registro de productos activos</span>
+      <span style="font-size:11px;color:var(--color-text-secondary)">Máximo 8 productos</span>
+    </div>
+    <div class="prod-list" id="prod-list"></div>
+    <button class="add-btn" onclick="addProd()">+ Agregar producto</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Costos fijos y gastos generales del mes</div>
+    <div class="three-col">
+      <div class="field"><label>Total costos fijos mensuales</label><input type="number" id="cf_total" value="900000" oninput="recalc()"><div class="hint">Del simulador de costos fijos</div></div>
+      <div class="field"><label>Impuesto de renta estimado (%)</label><input type="number" id="pct_renta" value="0" min="0" max="35" oninput="recalc()"><div class="hint">Colombia personas naturales / jurídicas</div></div>
+      <div class="field"><label>Otros gastos no operativos</label><input type="number" id="otros_gastos" value="0" oninput="recalc()"><div class="hint">Intereses, imprevistos, etc.</div></div>
+    </div>
+  </div>
+  <div class="kpi-strip" id="kpis-resumen"></div>
+</div>
+
+<!-- PANEL 1: P&G -->
+<div class="panel" id="panel-1">
+  <div class="card">
+    <div class="card-title">Estado de resultados mensual — todos los productos activos</div>
+    <div style="overflow-x:auto">
+      <table class="pyg" id="pyg-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL 2: MEZCLA -->
+<div class="panel" id="panel-2">
+  <div class="card">
+    <div class="card-title">Aporte de cada producto al resultado consolidado</div>
+    <div style="overflow-x:auto">
+      <table class="mix-table" id="mix-table"></table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Distribución del margen bruto por producto</div>
+    <div id="mix-bars"></div>
+  </div>
+</div>
+
+<!-- PANEL 3: WATERFALL -->
+<div class="panel" id="panel-3">
+  <div class="card">
+    <div class="card-title">Cascada de costos — ¿cómo se consume cada peso de ingreso?</div>
+    <div id="waterfall"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Estructura porcentual sobre ventas netas</div>
+    <div id="estructura-pct"></div>
+  </div>
+</div>
+
+<!-- PANEL 4: PROYECCIÓN -->
+<div class="panel" id="panel-4">
+  <div class="card">
+    <div class="card-title">Proyección a 6 meses con crecimiento configurable</div>
+    <div class="three-col" style="margin-bottom:12px">
+      <div class="field"><label>% Crecimiento mensual en ventas</label><input type="number" id="crec_ventas" value="10" oninput="recalc()"><div class="hint">Escenario de escalado gradual</div></div>
+      <div class="field"><label>% Crecimiento mensual en costos fijos</label><input type="number" id="crec_cf" value="3" oninput="recalc()"><div class="hint">Nuevas contrataciones, plataformas, etc.</div></div>
+      <div class="field"><label>Mes de inicio</label>
+        <select id="mes_inicio" onchange="recalc()">
+          <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+          <option value="4" selected>Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><table class="mix-table" id="proj-table"></table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Evolución de la utilidad neta proyectada</div>
+    <div id="proj-bars"></div>
+  </div>
+</div>
+</div>
+
+<script>
+var country = 'COL';
+var products = [
+  { id: 1, name: 'Masajeador Corporal', on: true,  pvp: 129900, pedEnt: 45, costoVar: 56000, flete: 9000, fleteDevPct: 20, full: 2000, fullDevPct: 20, adm: 1800, pctPub: 20, pctCom: 3, pctPopup: 5, pctPas: 0, pctDesc: 0 },
+  { id: 2, name: 'Cepillo Facial',      on: true,  pvp: 99900,  pedEnt: 30, costoVar: 32000, flete: 9000, fleteDevPct: 20, full: 2000, fullDevPct: 20, adm: 1800, pctPub: 20, pctCom: 3, pctPopup: 5, pctPas: 0, pctDesc: 0 },
+  { id: 3, name: 'Kit Skin Care',       on: false, pvp: 119900, pedEnt: 0,  costoVar: 35000, flete: 9000, fleteDevPct: 20, full: 2000, fullDevPct: 20, adm: 1800, pctPub: 20, pctCom: 3, pctPopup: 5, pctPas: 0, pctDesc: 0 }
+];
+var nextId = 4;
+
+function setCountry(c) {
+  country = c;
+  document.querySelectorAll('.cbtn').forEach(function(b) {
+    b.classList.toggle('active', b.textContent.includes(c === 'COL' ? 'Colombia' : 'Ecuador'));
+  });
+  recalc();
+}
+function showTab(idx) {
+  document.querySelectorAll('.tab').forEach(function(t, i) { t.classList.toggle('active', i === idx); });
+  document.querySelectorAll('.panel').forEach(function(p, i) { p.classList.toggle('active', i === idx); });
+}
+function trm() { return parseFloat(document.getElementById('trm').value) || 4317; }
+function vv(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function fmt(val, dec) {
+  dec = dec || 0;
+  var x = country === 'ECU' ? val / trm() : val;
+  if (dec > 0) return '$' + (x || 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return '$' + Math.round(x || 0).toLocaleString('es-CO');
+}
+function fmtN(x, d) { return (x || 0).toFixed(d !== undefined ? d : 1); }
+function pctTag(v2, good, warn2) {
+  var cls = v2 >= good ? 'background:var(--okl);color:var(--ok)' : v2 >= warn2 ? 'background:var(--warnl);color:var(--warn)' : 'background:var(--dell);color:var(--del)';
+  return '<span class="pct-tag" style="' + cls + '">' + fmtN(v2, 1) + '%</span>';
+}
+
+function calcProd(p) {
+  if (!p.on || p.pedEnt <= 0) return null;
+  var pvp = p.pvp, ped = p.pedEnt;
+  var flDev = p.flete * p.fleteDevPct / 100;
+  var fuDev = p.full * p.fullDevPct / 100;
+  var costoBaseUnit = p.costoVar + p.flete + flDev + p.full + fuDev + p.adm;
+  var pctTot = (p.pctPub + p.pctCom + p.pctPopup + p.pctPas + p.pctDesc) / 100;
+  var pubVal = pvp * p.pctPub / 100;
+  var comVal = pvp * p.pctCom / 100;
+  var popupVal = pvp * p.pctPopup / 100;
+  var pasVal = pvp * p.pctPas / 100;
+  var descVal = pvp * p.pctDesc / 100;
+  var totalCostosUnit = costoBaseUnit + pubVal + comVal + popupVal + pasVal + descVal;
+  var margenUnit = pvp - totalCostosUnit;
+  var pctMargen = pvp > 0 ? margenUnit / pvp * 100 : 0;
+
+  var ventas = pvp * ped;
+  var costoProveedor = p.costoVar * ped;
+  var costoFlete = p.flete * ped;
+  var costoFlDev = flDev * ped;
+  var costoFull = p.full * ped;
+  var costoFuDev = fuDev * ped;
+  var costoAdm = p.adm * ped;
+  var costoPub = pubVal * ped;
+  var costoCom = comVal * ped;
+  var costoPopup = popupVal * ped;
+  var costoPas = pasVal * ped;
+  var costoDesc = descVal * ped;
+  var totalCostos = totalCostosUnit * ped;
+  var margenBruto = ventas - costoProveedor - costoFlete - costoFlDev - costoFull - costoFuDev;
+  var utilidadOp = ventas - totalCostos;
+
+  return { ventas: ventas, costoProveedor: costoProveedor, costoFlete: costoFlete,
+    costoFlDev: costoFlDev, costoFull: costoFull, costoFuDev: costoFuDev, costoAdm: costoAdm,
+    costoPub: costoPub, costoCom: costoCom, costoPopup: costoPopup, costoPas: costoPas, costoDesc: costoDesc,
+    totalCostos: totalCostos, margenBruto: margenBruto, utilidadOp: utilidadOp,
+    margenUnit: margenUnit, pctMargen: pctMargen, ped: ped, pvp: pvp };
+}
+
+function renderProducts() {
+  var html = '';
+  products.forEach(function(p, i) {
+    html += '<div class="prod-card ' + (p.on ? 'active-prod' : '') + '" id="pc-' + p.id + '">' +
+      '<div class="prod-header">' +
+      '<div class="prod-num">' + (i + 1) + '</div>' +
+      '<input class="prod-name-inp" value="' + p.name + '" oninput="updProd(' + p.id + ',\'name\',this.value)" placeholder="Nombre del producto">' +
+      '<button class="prod-toggle ' + (p.on ? 'on' : 'off') + '" onclick="togProd(' + p.id + ')">' + (p.on ? 'Activo' : 'Inactivo') + '</button>' +
+      (products.length > 1 ? '<button class="del-btn" onclick="delProd(' + p.id + ')">Eliminar</button>' : '') +
+      '</div>' +
+      '<div class="prod-fields">' +
+      pf(p.id, 'pvp', 'PVP (precio venta)', p.pvp) +
+      pf(p.id, 'pedEnt', 'Pedidos entregados/mes', p.pedEnt) +
+      pf(p.id, 'costoVar', 'Costo proveedor', p.costoVar) +
+      pf(p.id, 'flete', 'Flete envío', p.flete) +
+      pf(p.id, 'fleteDevPct', '% Flete devolución', p.fleteDevPct) +
+      pf(p.id, 'full', 'Fulfillment envío', p.full) +
+      pf(p.id, 'fullDevPct', '% Fulfillment dev.', p.fullDevPct) +
+      pf(p.id, 'adm', 'CF/pedido (admin)', p.adm) +
+      pf(p.id, 'pctPub', '% Publicidad', p.pctPub) +
+      pf(p.id, 'pctCom', '% Comisión', p.pctCom) +
+      pf(p.id, 'pctPopup', '% Descuento popup', p.pctPopup) +
+      pf(p.id, 'pctPas', '% Pasarela', p.pctPas) +
+      '</div></div>';
+  });
+  document.getElementById('prod-list').innerHTML = html;
+}
+
+function pf(id, field, label, val) {
+  return '<div class="prod-field"><label>' + label + '</label>' +
+    '<input type="number" value="' + val + '" oninput="updProd(' + id + ',\'' + field + '\',this.value)"></div>';
+}
+
+function updProd(id, field, val) {
+  var p = products.find(function(x) { return x.id === id; });
+  if (!p) return;
+  p[field] = field === 'name' ? val : (parseFloat(val) || 0);
+  recalc();
+}
+function togProd(id) {
+  var p = products.find(function(x) { return x.id === id; });
+  if (p) p.on = !p.on;
+  renderProducts();
+  recalc();
+}
+function delProd(id) {
+  products = products.filter(function(x) { return x.id !== id; });
+  renderProducts();
+  recalc();
+}
+function addProd() {
+  if (products.length >= 8) return;
+  products.push({ id: nextId++, name: 'Producto ' + nextId, on: true, pvp: 99900, pedEnt: 20, costoVar: 30000, flete: 9000, fleteDevPct: 20, full: 2000, fullDevPct: 20, adm: 1800, pctPub: 20, pctCom: 3, pctPopup: 5, pctPas: 0, pctDesc: 0 });
+  renderProducts();
+  recalc();
+}
+
+function recalc() {
+  var cfTotal = vv('cf_total');
+  var pctRenta = vv('pct_renta') / 100;
+  var otrosG = vv('otros_gastos');
+  var activos = products.filter(function(p) { return p.on && p.pedEnt > 0; });
+  var resultados = activos.map(calcProd);
+
+  var totVentas = resultados.reduce(function(a, r) { return a + r.ventas; }, 0);
+  var totMB = resultados.reduce(function(a, r) { return a + r.margenBruto; }, 0);
+  var totCostosVar = resultados.reduce(function(a, r) { return a + r.totalCostos; }, 0);
+  var totUtilOp = resultados.reduce(function(a, r) { return a + r.utilidadOp; }, 0);
+  var utilidadAntesImp = totUtilOp - cfTotal - otrosG;
+  var impRenta = utilidadAntesImp > 0 ? utilidadAntesImp * pctRenta : 0;
+  var utilidadNeta = utilidadAntesImp - impRenta;
+  var pctMB = totVentas > 0 ? totMB / totVentas * 100 : 0;
+  var pctUN = totVentas > 0 ? utilidadNeta / totVentas * 100 : 0;
+  var pctUO = totVentas > 0 ? totUtilOp / totVentas * 100 : 0;
+  var totPed = resultados.reduce(function(a, r) { return a + r.ped; }, 0);
+
+  // KPIs
+  document.getElementById('kpis-resumen').innerHTML =
+    kpi('Ventas totales', fmt(totVentas), '') +
+    kpi('Margen bruto', fmt(totMB), pctMB < 20 ? 'red' : pctMB < 35 ? 'orange' : 'green') +
+    kpi('% Margen bruto', fmtN(pctMB, 1) + '%', pctMB < 20 ? 'red' : pctMB < 35 ? 'orange' : 'green') +
+    kpi('Utilidad operativa', fmt(totUtilOp), totUtilOp < 0 ? 'red' : 'green') +
+    kpi('Utilidad neta', fmt(utilidadNeta), utilidadNeta < 0 ? 'red' : utilidadNeta < totVentas * 0.05 ? 'orange' : 'green') +
+    kpi('% Utilidad neta', fmtN(pctUN, 1) + '%', pctUN < 0 ? 'red' : pctUN < 5 ? 'orange' : 'green') +
+    kpi('Pedidos entregados', totPed, '') +
+    kpi('Prods. activos', activos.length, '');
+
+  // P&G TABLE
+  var cols = activos.map(function(p) { return p.name; });
+  cols.push('TOTAL');
+  var hdr = '<thead><tr><th>Concepto</th>' + cols.map(function(c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead>';
+
+  function row(label, vals, cls, hint) {
+    var tds = vals.map(function(v2) { return '<td>' + fmt(v2) + '</td>'; }).join('');
+    return '<tr class="' + (cls || '') + '"><td' + (hint ? ' style="padding-left:24px;color:var(--color-text-secondary)"' : '') + '>' + label + '</td>' + tds + '</tr>';
+  }
+  function pctRow(label, vals, total) {
+    var tds = vals.map(function(v2, i) {
+      var base = i < resultados.length ? resultados[i].ventas : totVentas;
+      var p2 = base > 0 ? v2 / base * 100 : 0;
+      return '<td>' + fmt(v2) + pctTag(p2, 0, 0) + '</td>';
+    }).join('');
+    return '<tr><td style="padding-left:24px;color:var(--color-text-secondary)">' + label + '</td>' + tds + '</tr>';
+  }
+
+  var rows = '';
+  // VENTAS
+  rows += '<tr class="sec-hdr"><td colspan="' + (cols.length + 1) + '">INGRESOS</td></tr>';
+  rows += row('Ventas brutas (pedidos entregados × PVP)',
+    resultados.map(function(r) { return r.ventas; }).concat([totVentas]), 'subtotal');
+
+  // COSTO DE VENTAS
+  rows += '<tr class="sec-hdr"><td colspan="' + (cols.length + 1) + '">COSTO DE VENTAS</td></tr>';
+  var cpTot = resultados.reduce(function(a, r) { return a + r.costoProveedor; }, 0);
+  var flTot = resultados.reduce(function(a, r) { return a + r.costoFlete; }, 0);
+  var fldTot = resultados.reduce(function(a, r) { return a + r.costoFlDev; }, 0);
+  var fuTot = resultados.reduce(function(a, r) { return a + r.costoFull; }, 0);
+  var fudTot = resultados.reduce(function(a, r) { return a + r.costoFuDev; }, 0);
+  rows += pctRow('Costo proveedor', resultados.map(function(r) { return r.costoProveedor; }).concat([cpTot]));
+  rows += pctRow('Flete envío', resultados.map(function(r) { return r.costoFlete; }).concat([flTot]));
+  rows += pctRow('Flete devolución', resultados.map(function(r) { return r.costoFlDev; }).concat([fldTot]));
+  rows += pctRow('Fulfillment envío', resultados.map(function(r) { return r.costoFull; }).concat([fuTot]));
+  rows += pctRow('Fulfillment devolución', resultados.map(function(r) { return r.costoFuDev; }).concat([fudTot]));
+  var cvTot = cpTot + flTot + fldTot + fuTot + fudTot;
+  rows += row('Margen bruto', resultados.map(function(r) { return r.margenBruto; }).concat([totMB]), 'subtotal');
+
+  // GASTOS OPERATIVOS VARIABLES
+  rows += '<tr class="sec-hdr"><td colspan="' + (cols.length + 1) + '">GASTOS OPERATIVOS VARIABLES</td></tr>';
+  var admTot = resultados.reduce(function(a, r) { return a + r.costoAdm; }, 0);
+  var pubTot = resultados.reduce(function(a, r) { return a + r.costoPub; }, 0);
+  var comTot = resultados.reduce(function(a, r) { return a + r.costoCom; }, 0);
+  var popTot = resultados.reduce(function(a, r) { return a + r.costoPopup; }, 0);
+  var pasTot = resultados.reduce(function(a, r) { return a + r.costoPas; }, 0);
+  rows += pctRow('Costos administrativos (CF/pedido)', resultados.map(function(r) { return r.costoAdm; }).concat([admTot]));
+  rows += pctRow('Publicidad (Meta/TikTok)', resultados.map(function(r) { return r.costoPub; }).concat([pubTot]));
+  rows += pctRow('Comisiones confirmación', resultados.map(function(r) { return r.costoCom; }).concat([comTot]));
+  rows += pctRow('Descuentos popup', resultados.map(function(r) { return r.costoPopup; }).concat([popTot]));
+  rows += pctRow('Pasarelas de pago', resultados.map(function(r) { return r.costoPas; }).concat([pasTot]));
+
+  // UTILIDAD OPERATIVA POR PRODUCTO
+  rows += row('Utilidad operativa por producto', resultados.map(function(r) { return r.utilidadOp; }).concat([totUtilOp]), 'subtotal');
+
+  // COSTOS FIJOS EMPRESA
+  rows += '<tr class="sec-hdr"><td colspan="' + (cols.length + 1) + '">COSTOS FIJOS EMPRESA</td></tr>';
+  var cfColCells = activos.map(function() { return ''; });
+  rows += '<tr class="indent"><td>Total costos fijos mensuales</td>' +
+    activos.map(function() { return '<td style="color:var(--color-text-secondary)">—</td>'; }).join('') +
+    '<td>' + fmt(cfTotal) + '</td></tr>';
+  rows += '<tr class="indent"><td>Otros gastos no operativos</td>' +
+    activos.map(function() { return '<td style="color:var(--color-text-secondary)">—</td>'; }).join('') +
+    '<td>' + fmt(otrosG) + '</td></tr>';
+
+  // UTILIDAD ANTES IMPUESTOS
+  rows += '<tr class="total-row"><td>Utilidad antes de impuestos</td>' +
+    activos.map(function() { return '<td>—</td>'; }).join('') +
+    '<td>' + fmt(utilidadAntesImp) + '</td></tr>';
+
+  // IMPUESTOS
+  if (pctRenta > 0) {
+    rows += '<tr class="indent"><td>Impuesto de renta (' + fmtN(vv('pct_renta'), 0) + '%)</td>' +
+      activos.map(function() { return '<td style="color:var(--color-text-secondary)">—</td>'; }).join('') +
+      '<td>' + fmt(impRenta) + '</td></tr>';
+  }
+
+  // UTILIDAD NETA
+  rows += '<tr class="utilidad-row"><td>UTILIDAD NETA</td>' +
+    activos.map(function() { return '<td>—</td>'; }).join('') +
+    '<td>' + fmt(utilidadNeta) + pctTag(pctUN, 10, 5) + '</td></tr>';
+
+  document.getElementById('pyg-table').innerHTML = hdr + '<tbody>' + rows + '</tbody>';
+
+  // MIX TABLE
+  var mixHdr = '<thead><tr><th>Producto</th><th>Pedidos</th><th>Ventas</th><th>% Ventas</th><th>Margen bruto</th><th>% MB</th><th>Util. operativa</th><th>% UO</th><th>Margen/pedido</th></tr></thead>';
+  var mixRows = '';
+  var totVentasR = totVentas || 1;
+  resultados.forEach(function(r, i) {
+    var p2 = activos[i];
+    var pctV = r.ventas / totVentasR * 100;
+    var pctMBr = r.ventas > 0 ? r.margenBruto / r.ventas * 100 : 0;
+    var pctUOr = r.ventas > 0 ? r.utilidadOp / r.ventas * 100 : 0;
+    mixRows += '<tr><td>' + p2.name + '</td><td>' + r.ped + '</td><td>' + fmt(r.ventas) + '</td>' +
+      '<td>' + fmtN(pctV, 1) + '%</td><td>' + fmt(r.margenBruto) + '</td>' +
+      '<td><span class="pct-tag" style="' + (pctMBr >= 35 ? 'background:var(--okl);color:var(--ok)' : pctMBr >= 20 ? 'background:var(--warnl);color:var(--warn)' : 'background:var(--dell);color:var(--del)') + '">' + fmtN(pctMBr, 1) + '%</span></td>' +
+      '<td style="color:' + (r.utilidadOp > 0 ? 'var(--ok)' : 'var(--del)') + ';font-weight:500">' + fmt(r.utilidadOp) + '</td>' +
+      '<td><span class="pct-tag" style="' + (pctUOr >= 15 ? 'background:var(--okl);color:var(--ok)' : pctUOr >= 5 ? 'background:var(--warnl);color:var(--warn)' : 'background:var(--dell);color:var(--del)') + '">' + fmtN(pctUOr, 1) + '%</span></td>' +
+      '<td style="font-weight:500;color:var(--c2)">' + fmt(r.margenUnit) + '</td></tr>';
+  });
+  mixRows += '<tr><td>TOTAL</td><td>' + totPed + '</td><td>' + fmt(totVentas) + '</td>' +
+    '<td>100%</td><td>' + fmt(totMB) + '</td><td>' + fmtN(pctMB, 1) + '%</td>' +
+    '<td style="color:' + (totUtilOp > 0 ? 'var(--ok)' : 'var(--del)') + ';font-weight:500">' + fmt(totUtilOp) + '</td>' +
+    '<td>' + fmtN(pctUO, 1) + '%</td><td>—</td></tr>';
+  document.getElementById('mix-table').innerHTML = mixHdr + '<tbody>' + mixRows + '</tbody>';
+
+  // MIX BARS
+  var maxVentas = Math.max.apply(null, resultados.map(function(r) { return r.ventas; })) || 1;
+  var mixBarsHtml = '';
+  var barColors = ['#1565C0', '#1B5E20', '#E65100', '#6A1B9A', '#B71C1C', '#00695C', '#F57F17', '#37474F'];
+  resultados.forEach(function(r, i) {
+    var pct2 = r.ventas / totVentas * 100;
+    var pctMBr = r.ventas > 0 ? r.margenBruto / r.ventas * 100 : 0;
+    mixBarsHtml += '<div class="wf-row">' +
+      '<div class="wf-label">' + activos[i].name + ' (' + fmtN(pct2, 0) + '%)</div>' +
+      '<div class="wf-track"><div class="wf-fill" style="width:' + Math.max(2, pct2) + '%;background:' + barColors[i] + '">' + fmt(r.ventas) + '</div></div>' +
+      '<div class="wf-val" style="color:' + (pctMBr >= 30 ? 'var(--ok)' : 'var(--warn)') + '">MB ' + fmtN(pctMBr, 1) + '%</div></div>';
+  });
+  document.getElementById('mix-bars').innerHTML = mixBarsHtml || '<p style="color:var(--color-text-secondary);font-size:13px;padding:8px">No hay productos activos con ventas.</p>';
+
+  // WATERFALL
+  var wfItems = [
+    { label: 'Ventas brutas', val: totVentas, color: '#1565C0', cumul: totVentas },
+    { label: '(-) Costo proveedor', val: -(cpTot), color: '#B71C1C' },
+    { label: '(-) Flete (envío + dev.)', val: -(flTot + fldTot), color: '#C62828' },
+    { label: '(-) Fulfillment (envío + dev.)', val: -(fuTot + fudTot), color: '#D32F2F' },
+    { label: '= Margen bruto', val: totMB, color: '#1976D2', highlight: true },
+    { label: '(-) Administrativo (CF/ped)', val: -(admTot), color: '#E65100' },
+    { label: '(-) Publicidad', val: -(pubTot), color: '#F57C00' },
+    { label: '(-) Comisiones + descuentos', val: -(comTot + popTot + pasTot), color: '#FFA000' },
+    { label: '= Utilidad operativa prods.', val: totUtilOp, color: '#2E7D32', highlight: true },
+    { label: '(-) Costos fijos empresa', val: -(cfTotal), color: '#555' },
+    { label: '(-) Otros gastos', val: -(otrosG), color: '#777' },
+    { label: '(-) Impuesto renta', val: -(impRenta), color: '#999' },
+    { label: '= Utilidad neta', val: utilidadNeta, color: utilidadNeta >= 0 ? '#1B5E20' : '#B71C1C', highlight: true }
+  ].filter(function(it) { return Math.abs(it.val) > 0; });
+
+  var wfMax = totVentas || 1;
+  var wfHtml = '';
+  wfItems.forEach(function(item) {
+    var pct3 = Math.min(100, Math.abs(item.val) / wfMax * 100);
+    wfHtml += '<div class="wf-row">' +
+      '<div class="wf-label" style="' + (item.highlight ? 'font-weight:500;color:var(--color-text-primary)' : '') + '">' + item.label + '</div>' +
+      '<div class="wf-track"><div class="wf-fill" style="width:' + Math.max(2, pct3) + '%;background:' + item.color + '">' + (pct3 > 12 ? fmt(Math.abs(item.val)) : '') + '</div></div>' +
+      '<div class="wf-val" style="color:' + (item.val >= 0 ? 'var(--ok)' : 'var(--del)') + '">' + (item.val >= 0 ? '+' : '') + fmt(item.val) + '</div></div>';
+  });
+  document.getElementById('waterfall').innerHTML = wfHtml;
+
+  // ESTRUCTURA %
+  var estrItems = [
+    { label: 'Costo proveedor', val: cpTot },
+    { label: 'Flete + devoluciones', val: flTot + fldTot },
+    { label: 'Fulfillment total', val: fuTot + fudTot },
+    { label: 'Costos admin (CF/pedido)', val: admTot },
+    { label: 'Publicidad', val: pubTot },
+    { label: 'Comisiones + descuentos', val: comTot + popTot + pasTot },
+    { label: 'Costos fijos empresa', val: cfTotal },
+    { label: 'Impuesto renta', val: impRenta },
+    { label: 'Utilidad neta', val: utilidadNeta }
+  ];
+  var estrColors = ['#1565C0','#1976D2','#1E88E5','#5C6BC0','#E65100','#F57C00','#37474F','#999','#1B5E20'];
+  var estrHtml = '';
+  estrItems.forEach(function(it, i) {
+    if (Math.abs(it.val) < 1) return;
+    var p3 = totVentas > 0 ? it.val / totVentas * 100 : 0;
+    estrHtml += '<div class="rr"><span class="rrl">' + it.label + '</span>' +
+      '<span class="rrv" style="color:' + estrColors[i] + '">' + fmt(it.val) + ' <span class="pct-tag" style="background:' + estrColors[i] + '22;color:' + estrColors[i] + '">' + fmtN(p3, 1) + '%</span></span></div>';
+  });
+  document.getElementById('estructura-pct').innerHTML = estrHtml;
+
+  // PROYECCIÓN
+  var meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var inicio = parseInt(document.getElementById('mes_inicio').value) - 1;
+  var crecV = 1 + vv('crec_ventas') / 100;
+  var crecCF = 1 + vv('crec_cf') / 100;
+  var projHdr = '<thead><tr><th>Mes</th><th>Ventas</th><th>Costo ventas</th><th>Margen bruto</th><th>% MB</th><th>Costos fijos</th><th>Util. neta</th><th>% UN</th><th>ROI CF</th></tr></thead>';
+  var projRows = '';
+  var projBarsHtml = '';
+  var maxUtil = 1;
+  var projData = [];
+  for (var m = 0; m < 6; m++) {
+    var fV = Math.pow(crecV, m);
+    var fCF = Math.pow(crecCF, m);
+    var pVentas = totVentas * fV;
+    var pCostoV = (totVentas - totMB) * fV;
+    var pMB = totMB * fV;
+    var pUO = totUtilOp * fV;
+    var pCF = cfTotal * fCF;
+    var pUN = pUO - pCF - otrosG * fCF;
+    var pctMBp = pVentas > 0 ? pMB / pVentas * 100 : 0;
+    var pctUNp = pVentas > 0 ? pUN / pVentas * 100 : 0;
+    var roiCF = pCF > 0 ? pUN / pCF * 100 : 0;
+    projData.push({ mes: meses[(inicio + m) % 12], ventas: pVentas, mb: pMB, cf: pCF, un: pUN, pctMB: pctMBp, pctUN: pctUNp });
+    maxUtil = Math.max(maxUtil, Math.abs(pUN));
+    projRows += '<tr><td>' + meses[(inicio + m) % 12] + '</td>' +
+      '<td>' + fmt(pVentas) + '</td><td>' + fmt(pCostoV) + '</td>' +
+      '<td>' + fmt(pMB) + '</td>' +
+      '<td><span class="pct-tag" style="' + (pctMBp >= 30 ? 'background:var(--okl);color:var(--ok)' : 'background:var(--warnl);color:var(--warn)') + '">' + fmtN(pctMBp, 1) + '%</span></td>' +
+      '<td>' + fmt(pCF) + '</td>' +
+      '<td style="font-weight:500;color:' + (pUN >= 0 ? 'var(--ok)' : 'var(--del)') + '">' + fmt(pUN) + '</td>' +
+      '<td>' + fmtN(pctUNp, 1) + '%</td>' +
+      '<td style="color:' + (roiCF >= 100 ? 'var(--ok)' : roiCF >= 50 ? 'var(--warn)' : 'var(--del)') + '">' + fmtN(roiCF, 0) + '%</td></tr>';
+  }
+  document.getElementById('proj-table').innerHTML = projHdr + '<tbody>' + projRows + '</tbody>';
+  projBarsHtml = projData.map(function(pd) {
+    var pct4 = Math.min(100, Math.abs(pd.un) / maxUtil * 100);
+    return '<div class="wf-row"><div class="wf-label">' + pd.mes + '</div>' +
+      '<div class="wf-track"><div class="wf-fill" style="width:' + Math.max(2, pct4) + '%;background:' + (pd.un >= 0 ? '#1B5E20' : '#B71C1C') + '">' +
+      (pct4 > 15 ? fmt(pd.un) : '') + '</div></div>' +
+      '<div class="wf-val" style="color:' + (pd.un >= 0 ? 'var(--ok)' : 'var(--del)') + '">' + fmt(pd.un) + '</div></div>';
+  }).join('');
+  document.getElementById('proj-bars').innerHTML = projBarsHtml;
+}
+
+function kpi(l, v2, cls) {
+  return '<div class="kpi"><div class="kpi-l">' + l + '</div><div class="kpi-v ' + cls + '">' + v2 + '</div></div>';
+}
+
+renderProducts();
+recalc();
+</script>
